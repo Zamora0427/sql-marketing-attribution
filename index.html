@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Marketing attribution · Anthony Zamora</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="orbit.js"></script>
+  <script defer src="results.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <canvas aria-hidden="true"></canvas>
+  <div class="brand"><b>AZ<span>.</span></b> Anthony Zamora <span class="discipline"> / &nbsp; Marketing Technology</span></div>
+  <h1>Marketing attribution</h1>
+  <p>Follow every dollar of won revenue back to its campaign touches.</p>
+</header>
+<main>
+  <div class="bar">
+    <div class="group" aria-label="Attribution model" role="group" id="models"><button>First</button><button>Last</button><button>Linear</button></div>
+    <label>Lookback <select id="window"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select></label>
+    <span class="push good" id="check" role="status"></span>
+  </div>
+  <div class="split">
+    <section><h2 id="headline"></h2><p id="summary"></p><div class="list" id="bars"></div>
+      <p class="small space">Bars use a common scale. A dash means there was no spend to divide by.</p>
+    </section>
+    <aside>
+      <h2>Follow the credit</h2>
+      <div id="breakdown" class="space" aria-live="polite"></div>
+      <div class="entry rule"><h3>Deal path</h3><label>Deal <select id="deal"></select></label></div>
+      <div id="path"></div>
+      <details class="rule"><summary>How is credit assigned?</summary><p>First and last put the whole deal on one touch. Linear splits cents equally and assigns any remainder in time order. Ties use event ID. Unmatched wins stay in Untracked. All times are UTC.</p></details>
+    </aside>
+  </div>
+</main>
+<footer><span>Fictional records · Runs locally in your browser</span><a href="https://agency.zamoramarketing.com/marketing-portfolio" rel="noreferrer">Explore the portfolio ↗</a></footer>
+</body>
+</html>
