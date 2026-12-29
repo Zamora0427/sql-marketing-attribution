@@ -2,9 +2,76 @@
 
 Paid search brought in more customers than field events. Which campaign brought in more revenue? Compare the original source of each sale with the marketing touches that get credit. All figures come from one fictional cohort.
 
-**[Download the project](https://github.com/Zamora0427/sql-marketing-attribution/archive/refs/heads/main.zip)** · Extract the ZIP and open `index.html` in a modern browser. No sign-in, server or API keys.
+**[Download the toolkit](https://github.com/Zamora0427/sql-marketing-attribution/archive/refs/heads/main.zip)** · Extract the ZIP and open `index.html` in a modern browser. No sign-in, server or API keys.
 
 ![Acquisition dashboard highlighting the funnel and the campaign cost comparison](acquire.jpg)
+
+## Reusable solution: trustworthy campaign reporting
+
+**When to use it:** CRM revenue, lead counts and campaign spend disagree across reports. Multiple marketing touches inflate sales, source names do not match, or a failed refresh publishes incomplete figures.
+
+**What to adapt:** Reuse [schema.sql](schema.sql), [credit.sql](credit.sql), [summary.sql](summary.sql), [acquisition.sql](acquisition.sql), [checks.sql](checks.sql) and [report.py](report.py) as a starting point. Replace fictional fixtures with approved, access-controlled sources. The existing engine runs locally against one simplified cohort, not a live data warehouse.
+
+### Implementation worksheet
+
+| Input | Example starting point |
+| --- | --- |
+| Source systems | CRM deal and contact exports; ad-platform spend export; campaign touch log |
+| Join keys | Stable person, deal, event and campaign IDs; documented crosswalk |
+| Reporting grain | One lead per person, one outcome per deal, one spend row per campaign/cohort |
+| Reporting rules | Original lead source, first/last/linear credit, attribution window, currency and time zone |
+| Output | Funnel, counts, revenue, cost per acquired customer, spend, untracked touches and refresh health |
+| Quality gates | Unique keys, valid timestamps, complete inputs, no doubled spend/revenue, stable prior snapshot |
+
+### Implementation steps
+
+1. Confirm the business definitions for lead, qualified lead, opportunity, won deal, acquisition cost and revenue. Document the source of truth, date windows and whether costs include labor and overhead.
+2. Map authorized exports to the four normalized tables. Validate identities, data grain, currency conversion and repeat-conversion rules; retain unmatched records for review instead of silently dropping them.
+3. Compute the original-source funnel separately from attribution credit. Reconcile won-deal revenue under each model, aggregate before joining spend, and label zero/unknown spend accurately.
+4. Add data-quality checks and a staged refresh. Reconcile against the CRM and ad-platform totals before promoting a report; preserve the last valid report on a failed batch.
+5. Run the sample tests, then add cases reflecting the actual business. Validate a sanitized historical cohort and measure discrepancies before proposing a controlled rollout.
+
+### Copy-and-paste implementation prompt
+
+Paste this standalone sample prompt into your preferred coding assistant with the code downloaded. Replace bracketed placeholders. The example itself needs no AI connection.
+
+```text
+Help me build a reliable marketing attribution and revenue reporting
+system for [business]. The inputs are [CRM or warehouse],
+[ad platforms], and [approved export or event sources].
+Our reports disagree on leads, conversions, revenue and acquisition cost.
+
+Use this repository's SQLite schema, SQL models, validation checks
+and Python reporting pipeline as a reference. Start in planning mode.
+Inspect the available schema and redacted sample data. Confirm actual
+lead/deal/event/campaign keys, reporting grain, currency, time zone,
+event eligibility, attribution window and repeat-conversion policy.
+Do not assume fictional fixture rules fit our data.
+
+Return a source-to-target mapping, data dictionary, SQL for the
+original-source funnel and first/last/linear attribution, cost and
+revenue reconciliation, missing-source reporting and a refresh strategy.
+Prevent join multiplication; preserve untracked revenue and unknown
+cost; distinguish the blended acquisition cost from full CAC.
+Do not describe attribution credit as causal lift.
+
+Build against a read-only or isolated test dataset, using
+[SQL dialect and approved deployment stack]. Add reproducible tests
+for duplicate joins, missing touches, multiple deals, zero or unknown
+spend, currency/date boundaries, totals and failed refresh recovery.
+Compare against approved CRM and ad-platform totals and document every
+difference. Show setup, monitoring and rollback instructions.
+Do not alter live data, dashboards, jobs or credentials until I
+approve the validated implementation.
+```
+
+### Acceptance checklist
+
+- Each actual won deal contributes revenue once overall; credit under each model reconciles to the same total.
+- Spend appears once per defined campaign/cohort. Missing cost or no wins is labeled rather than presented as a misleading ratio.
+- Untracked revenue and unresolved identity mappings are visible.
+- Failed validation preserves the last known-good snapshot; a corrected run recovers.
+- Stakeholders approve the data definitions and reconcile a real authorized sample before release.
 
 ## Follow 96 leads to 13 customers
 
@@ -60,7 +127,7 @@ python -m unittest -v
 
 This exercise assumes one conversion per person and a fixed spend cohort. Attribution assigns credit under a rule. It cannot establish the incremental lift caused by a campaign.
 
-## Project notes
+## Example scope
 
 Inspired by real-world marketing attribution and reporting challenges, including missing touchpoints, overlapping campaign credit and reconciling revenue. All records and outcomes are illustrative. No customer data, employer code or production configuration is included.
 
