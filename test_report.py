@@ -1,6 +1,11 @@
 import sqlite3
 import unittest
-from report import ROOT, MODELS, WINDOWS, build, database, report, seed
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from report import (ROOT, MODELS, WINDOWS, QualityError, bad_batch, build,
+                    compile_report, database, refresh, report, seed, simulate)
 
 
 class Attribution(unittest.TestCase):
@@ -51,3 +56,69 @@ class Attribution(unittest.TestCase):
     def test_unsupported_input(self):
         with self.assertRaises(ValueError):
             report(self.db, "Random", 90)
+
+    def test_cohort(self):
+        total, *rows = compile_report(self.db)["cohort"]
+        self.assertEqual([total[k] for k in ("leads", "qualified", "deals", "wins")],
+                         [96, 48, 26, 13])
+        self.assertEqual((total["conversion"], total["cac"]), (13.5, 153077))
+        self.assertEqual(total["revenue"], 6555501)
+        for key in ("leads", "qualified", "deals", "wins", "spend", "revenue"):
+            self.assertEqual(total[key], sum(r[key] or 0 for r in rows))
+        for row in rows:
+            self.assertTrue(row["leads"] >= row["qualified"] >= row["deals"] >= row["wins"])
+
+    def test_campaign_cost_and_origin(self):
+        self.db.execute("INSERT INTO campaigns VALUES ('No leads', 100)")
+        rows = {r["channel"]: r for r in compile_report(self.db)["cohort"]}
+        self.assertIsNone(rows["No leads"]["conversion"])
+        self.assertIsNone(rows["Display"]["cac"])
+        self.assertIsNone(rows["Untracked"]["cac"])
+        self.assertEqual(rows["Organic"]["cac"], 0)
+        self.assertEqual(rows["Paid search"]["cac"], 211250)
+        self.assertEqual(rows["Field events"]["revenue"], 2172001)
+
+    def test_multiple_closes_blocked(self):
+        self.db.execute("INSERT INTO opportunities SELECT 'D99',person,closed,outcome,cents "
+                        "FROM opportunities WHERE deal='D02'")
+        with self.assertRaisesRegex(QualityError, "One deal"):
+            compile_report(self.db)
+
+    def test_incomplete_batch(self):
+        self.db.execute("DELETE FROM touches")
+        with self.assertRaisesRegex(QualityError, "Source batches"):
+            compile_report(self.db)
+
+    def test_invalid_timestamp(self):
+        self.db.execute("UPDATE touches SET happened='yesterday' WHERE person=1")
+        with self.assertRaisesRegex(QualityError, "UTC"):
+            compile_report(self.db)
+
+    def test_orphan_source(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE leads SET source='Unknown' WHERE person=1")
+
+    def test_reserved_name(self):
+        self.db.execute("INSERT INTO campaigns VALUES ('Untracked', 250)")
+        with self.assertRaisesRegex(QualityError, "campaign names"):
+            compile_report(self.db)
+
+    def test_failed_refresh_never_replaces_file(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "report.json"
+            path.write_bytes(b"previous data")
+            with self.assertRaisesRegex(QualityError, "Qualified"):
+                refresh(path, bad_batch)
+            self.assertEqual(path.read_bytes(), b"previous data")
+            with patch.object(Path, "replace", side_effect=OSError("write denied")):
+                with self.assertRaises(OSError):
+                    refresh(path)
+            self.assertEqual(path.read_bytes(), b"previous data")
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_simulated_retry(self):
+        batch, runs = simulate()
+        self.assertEqual([r["status"] for r in runs], ["Saved", "Blocked", "Recovered"])
+        self.assertEqual(len(batch["views"]), 9)
+        self.assertEqual(len(batch["checks"]), 7)
+        self.assertTrue(all(r["failures"] == 0 for r in batch["checks"]))

@@ -10,15 +10,44 @@
   <script defer src="orbit.js"></script>
   <script defer src="results.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="cohort.js"></script>
 </head>
 <body>
 <header>
   <canvas aria-hidden="true"></canvas>
   <div class="brand"><b>AZ<span>.</span></b> Anthony Zamora <span class="discipline"> / &nbsp; Marketing Technology</span></div>
   <h1>Marketing attribution</h1>
-  <p>Follow every dollar of won revenue back to its campaign touches.</p>
+  <p>Trace a lead from its first campaign to a closed deal.</p>
 </header>
 <main>
+  <nav aria-label="Report views">
+    <button aria-controls="acquire" aria-pressed="true">Acquisition</button>
+    <button aria-controls="attribute" aria-pressed="false">Attribution</button>
+    <button aria-controls="pipeline" aria-pressed="false">Pipeline</button>
+    <span>June 2025 &nbsp; / &nbsp; Fictional cohort</span>
+  </nav>
+  <div id="acquire">
+    <div class="metrics" id="metrics" aria-live="polite"></div>
+    <div class="split">
+      <section>
+        <div class="entry">
+          <h2>Lead funnel</h2>
+          <select id="source" aria-label="Original source"></select>
+        </div>
+        <p class="small space">Bar length shows the share of leads reaching each stage.</p>
+        <div id="funnel"></div>
+        <p id="insight" class="rule"></p>
+      </section>
+      <aside>
+        <h2>Revenue by original source</h2>
+        <p class="small">Choose a row to inspect that campaign’s funnel.</p>
+        <div class="origin small"><span>Source</span><span>Wins</span><span>Cost / win</span><span>Revenue</span></div>
+        <div id="sources"></div>
+        <p class="small space">A dash means spend is unknown or no customers were won.</p>
+      </aside>
+    </div>
+  </div>
+  <div id="attribute" hidden>
   <div class="bar">
     <div class="group" aria-label="Attribution model" role="group" id="models"><button>First</button><button>Last</button><button>Linear</button></div>
     <label>Lookback <select id="window"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select></label>
@@ -34,6 +63,22 @@
       <div class="entry rule"><h3>Deal path</h3><label>Deal <select id="deal"></select></label></div>
       <div id="path"></div>
       <details class="rule"><summary>How is credit assigned?</summary><p>First and last put the whole deal on one touch. Linear splits cents equally and assigns any remainder in time order. Ties use event ID. Unmatched wins stay in Untracked. All times are UTC.</p></details>
+    </aside>
+  </div>
+  </div>
+  <div class="split" id="pipeline" hidden>
+    <section>
+      <h2>Report recovery</h2>
+      <p class="space">Replay a simulated morning in the Python pipeline. A broken lead record interrupts the second refresh.</p>
+      <div class="entry space"><button id="advance" class="primary"></button><small>Simulated clock · UTC</small></div>
+      <ol id="timeline"></ol>
+      <p class="rule" id="receipt" role="status"></p>
+    </section>
+    <aside>
+      <h2>Quality checks</h2>
+      <p class="space small">The report can be replaced only when every check passes.</p>
+      <div id="checks" class="list"></div>
+      <p class="small space">This browser replays saved results. Run <code>python report.py --simulate</code> locally to test the failure and retry.</p>
     </aside>
   </div>
 </main>
