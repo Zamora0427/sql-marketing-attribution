@@ -42,6 +42,6 @@ This exercise assumes one conversion per person and a fixed spend cohort. Attrib
 
 ## Project notes
 
-Anthony Zamora selected the use case and project direction. OpenAI Codex assisted with implementation, fictional data, tests and documentation. All records and outcomes are illustrative. No customer data, employer code or production configuration is included.
+Inspired by real-world marketing attribution and reporting challenges, including missing touchpoints, overlapping campaign credit and reconciling revenue. All records and outcomes are illustrative. No customer data, employer code or production configuration is included.
 
 [Anthony Zamora’s portfolio](https://agency.zamoramarketing.com/marketing-portfolio?view=lab#utm) · [GitHub profile](https://github.com/Zamora0427)
