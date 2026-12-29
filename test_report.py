@@ -122,3 +122,79 @@ class Attribution(unittest.TestCase):
         self.assertEqual(len(batch["views"]), 9)
         self.assertEqual(len(batch["checks"]), 7)
         self.assertTrue(all(r["failures"] == 0 for r in batch["checks"]))
+
+
+
+
+class CsvReports(unittest.TestCase):
+    def setUp(self):
+        from csv_sample import cohort
+        self.cohort = cohort
+        self.folder = TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.dir = Path(self.folder.name)
+        self.costs, self.leads = self.dir / "costs.csv", self.dir / "leads.csv"
+        self.costs.write_bytes((ROOT / "sample-costs.csv").read_bytes())
+        self.leads.write_bytes((ROOT / "sample-leads.csv").read_bytes())
+
+    def test_source_and_credits_reconcile(self):
+        data, history = simulate(self.cohort(self.costs, self.leads))
+        total = data["cohort"][0]
+        self.assertEqual((total["leads"], total["wins"], total["revenue"], total["spend"]),
+                         (8, 3, 820001, 290000))
+        self.assertEqual(history[1]["status"], "Blocked")
+        for view in data["views"].values():
+            self.assertEqual(sum(row["revenue"] for row in view["rows"]), 820001)
+        rows = data["views"]["Linear-30"]["rows"]
+        self.assertEqual(next(r["revenue"] for r in rows if r["channel"] == "Untracked"), 90000)
+
+    def test_corrected_rebuild_after_rejected_input(self):
+        from report import rebuild
+        path = self.dir / "rebuilt.html"
+        rebuild(self.costs, self.leads, self.dir)
+        before = path.read_bytes()
+        self.assertIn(b"Rebuilt from CSV", before)
+        self.assertNotIn(b'src="results.js"', before)
+        self.leads.write_bytes(self.leads.read_bytes().replace(b"S002", b"S001"))
+        with self.assertRaises(ValueError):
+            rebuild(self.costs, self.leads, self.dir)
+        self.assertEqual(path.read_bytes(), before)
+        self.leads.write_bytes((ROOT / "sample-leads.csv").read_bytes().replace(b"280000", b"280001"))
+        rebuild(self.costs, self.leads, self.dir)
+        self.assertIn(b'"revenue":820002', path.read_bytes())
+
+    def test_malformed_or_private_fields_rejected_without_echo(self):
+        original = self.leads.read_bytes()
+        for before, after in [(b"S001", b"user@example.test"), (b"S002", b"S000"),
+                              (b"won", b"pending"), (b"280000", b"-100"), (b"280000", b"0"),
+                              (b"Display@3", b"</script>@3"), (b"Email@1", b"Email@1.5"),
+                              (b"new,0", b"new,4"), (b"touches", b"touches,extra")]:
+            self.leads.write_bytes(original.replace(before, after))
+            with self.assertRaises(ValueError) as err:
+                self.cohort(self.costs, self.leads)
+            self.assertNotIn(after.decode(), str(err.exception))
+
+    def test_missing_duplicate_or_fractional_spend(self):
+        original = self.costs.read_bytes()
+        for data in [original.replace(b"Display", b"Organic"), original.replace(b"80000", b"8.8"),
+                     b"\n".join(original.splitlines()[:-1])]:
+            self.costs.write_bytes(data)
+            with self.assertRaises(ValueError):
+                self.cohort(self.costs, self.leads)
+
+    def test_zero_wins_and_no_spend(self):
+        self.leads.write_text("lead,source,stage,revenue_cents,touches\nS009,Email,lost,0,Email@3\n")
+        self.costs.write_text("\n".join(line.split(",")[0]+",0" if i else line
+                                        for i, line in enumerate(self.costs.read_text().splitlines())))
+        batch, _ = simulate(self.cohort(self.costs, self.leads))
+        self.assertEqual(batch["cohort"][0]["wins"], 0)
+        self.assertIsNone(batch["cohort"][0]["cac"])
+        self.assertFalse(batch["views"]["Linear-30"]["paths"])
+
+    def test_unrelated_output_is_preserved(self):
+        from report import rebuild
+        path = self.dir / "rebuilt.html"
+        path.write_text("user file")
+        with self.assertRaises(ValueError):
+            rebuild(self.costs, self.leads, self.dir)
+        self.assertEqual(path.read_text(), "user file")

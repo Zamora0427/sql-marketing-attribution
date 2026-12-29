@@ -73,6 +73,27 @@ approve the validated implementation.
 - Failed validation preserves the last known-good snapshot; a corrected run recovers.
 - Stakeholders approve the data definitions and reconcile a real authorized sample before release.
 
+## Rebuild with your own fictional cohort
+
+Open `index.html` for the **Bundled snapshot**. To try different numbers, edit copies of [sample-costs.csv](sample-costs.csv) and [sample-leads.csv](sample-leads.csv). Use fictional values only. No personal fields or live exports. Run from the project folder with Python 3.11+ and SQLite 3.37+.
+
+```sh
+python report.py --csv sample-costs.csv sample-leads.csv
+```
+
+Open **rebuilt.html** in the same folder and refresh it after edits. **Rebuilt from CSV** identifies the last successful local build. It uses the same SQL queries, checks, nine views and simulated recovery as the bundled report. The file replaces the previous CSV report only after validation and reconciliation. The original snapshot stays separate. Neither page monitors files or runs a scheduler.
+
+**Try it.** The supplied files produce 8 leads, 3 wins and $8,200.01. Change S001 revenue from `280000` to `300000` and rebuild. The total rises to $8,400.01. Repeat a lead code to see the build stop. Reopen the last good report, correct the code and rerun. Add `--simulate` to test recovery without writing a file.
+
+| CSV column | Accepted sample values |
+| --- | --- |
+| campaign, spend_cents | One row per campaign in the supplied cost file. Keep all six names, including zero-spend channels. |
+| lead, source | Unique code S001–S999. Source is a listed campaign or blank for Untracked. |
+| stage, revenue_cents | `new`, `qualified`, `lost` or `won`. Only wins have positive revenue. All other rows use zero. |
+| touches | Up to 12 campaign and age pairs separated by a vertical bar, e.g. `Paid search@20\|Email@1`. Ages are whole days from 0 to 99 before June 30, 2025 at noon UTC. Input order breaks ties. Blank means no known touch. |
+
+Keep the exact UTF-8 headers. Use integer cents from 0 to 999999999 without currency symbols or leading zeros. Each file is limited to 250,000 bytes. Include at least one closed deal and one touch somewhere in the cohort. Every deal uses the same fictional close time. The walkthrough below uses the bundled example.
+
 ## Follow 96 leads to 13 customers
 
 In **Acquisition**, select **Paid search**. Four of 20 leads became customers, bringing in $17,290. **Field events** won three customers worth $21,720.01. Each win belongs to one original source, even when several campaigns touched the same deal.

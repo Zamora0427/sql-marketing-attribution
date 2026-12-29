@@ -26,6 +26,12 @@
     <button aria-controls="pipeline" aria-pressed="false">Pipeline</button>
     <span>June 2025 &nbsp; / &nbsp; Fictional cohort</span>
   </nav>
+  <details id="snapshot">
+    <summary><b>Bundled snapshot</b> · Rebuild with fictional CSVs</summary>
+    <p>These numbers stay fixed until you run Python locally. Edit the two sample CSVs, then run
+      <code>python report.py --csv sample-costs.csv sample-leads.csv</code> in the project folder.
+      Open rebuilt.html after a successful run. Failed checks keep the last good report. Refresh the page after rebuilding.</p>
+  </details>
   <div id="acquire">
     <div class="metrics" id="metrics" aria-live="polite"></div>
     <div class="split">

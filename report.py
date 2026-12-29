@@ -1,11 +1,13 @@
 """Rebuild the offline dashboard from deterministic fictional events using SQLite."""
 import argparse
+import csv
 import json
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from csv_sample import cohort
 
 ROOT = Path(__file__).resolve().parent
 MODELS = ("First", "Last", "Linear")
@@ -122,28 +124,30 @@ def refresh(path, initialize=seed):
     replace_file(path, json.dumps(batch, separators=(",", ":")))
 
 
-def bad_batch(db):
-    seed(db)
-    db.execute("UPDATE leads SET qualified=0 WHERE person=2")
+def bad_batch(db, initialize=seed):
+    initialize(db)
+    db.execute("""UPDATE leads SET qualified=0 WHERE person=(
+        SELECT person FROM opportunities ORDER BY deal != 'D02', deal LIMIT 1
+    )""")
 
 
-def simulate():
+def simulate(initialize=seed):
     """Replay three synthetic clock ticks in an isolated folder. No scheduler."""
     runs = []
     with TemporaryDirectory() as folder:
         path = Path(folder) / "report.json"
-        refresh(path)
+        refresh(path, initialize)
         original = path.read_bytes()
         runs.append(dict(time="08:00", status="Saved", detail="All checks passed. Snapshot saved."))
         try:
-            refresh(path, bad_batch)
+            refresh(path, lambda db: bad_batch(db, initialize))
         except QualityError as error:
             if path.read_bytes() != original:
                 raise RuntimeError("Previous snapshot changed during a failed refresh")
             runs.append(dict(time="09:00", status="Blocked", detail=str(error)))
         else:
             raise RuntimeError("Invalid fixture passed the quality gate")
-        refresh(path)
+        refresh(path, initialize)
         if path.read_bytes() != original:
             raise RuntimeError("Repaired batch did not reproduce the original report")
         runs.append(dict(time="09:05", status="Recovered",
@@ -159,13 +163,46 @@ def build():
                    for key, value in sections.items())
 
 
+def rebuild(cost_file, lead_file, directory=ROOT):
+    """Publish one local snapshot only after all nine views and recovery pass."""
+    path = directory / "rebuilt.html"
+    marker = "<!-- Generated fictional cohort -->"
+    if path.is_symlink() or (path.exists() and not path.read_text(encoding="utf8").startswith(marker)):
+        raise ValueError("Move the unrelated rebuilt.html before trying again")
+    batch, history = simulate(cohort(cost_file, lead_file))
+    payload = json.dumps({**batch, "runs": history}, separators=(",", ":")).replace("<", "\\u003c")
+    template = (ROOT / "index.html").read_text(encoding="utf8")
+    changes = {
+        '<script defer src="results.js"></script>':
+            f'<script id="report-data" type="application/json">{payload}</script>\n'
+            '  <script defer src="snapshot.js"></script>',
+        "Bundled snapshot": "Rebuilt from CSV",
+        "Open rebuilt.html after a successful run.": "This is the last successful CSV build.",
+        "python report.py --simulate": "python report.py --csv sample-costs.csv sample-leads.csv --simulate",
+    }
+    for old, new in changes.items():
+        if template.count(old) != 1:
+            raise RuntimeError("Report template changed. Previous snapshot retained.")
+        template = template.replace(old, new)
+    replace_file(path, marker + "\n" + template)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--simulate", action="store_true", help="Replay in a temporary folder only")
-    if parser.parse_args().simulate:
-        _, history = simulate()
-        for run in history:
-            print(run["time"], run["status"], run["detail"])
-    else:
-        replace_file(ROOT / "results.js", build())
-        print("Built nine reconciled views. Open index.html.")
+    parser.add_argument("--csv", nargs=2, metavar=("COSTS", "LEADS"), help="Rebuild a fictional CSV cohort")
+    args = parser.parse_args()
+    try:
+        if args.simulate:
+            _, history = simulate(cohort(*args.csv) if args.csv else seed)
+            for run in history:
+                print(run["time"], run["status"], run["detail"])
+        elif args.csv:
+            rebuild(*args.csv)
+            print("Reconciled nine CSV views. Open or refresh rebuilt.html.")
+        else:
+            replace_file(ROOT / "results.js", build())
+            print("Built nine reconciled views. Open index.html.")
+    except (ValueError, OSError, csv.Error, sqlite3.Error, ArithmeticError, RuntimeError) as error:
+        reason = str(error) if type(error) in (ValueError, QualityError) else type(error).__name__
+        parser.exit(1, f"Build stopped. Previous report retained. {reason}\n")

@@ -143,3 +143,10 @@ nav button[aria-pressed=true],nav button:hover{border-color:var(--gold);color:va
  .origin,.origin[aria-pressed=true]{grid-template-columns:minmax(0,1fr) 11% 26% 28%;gap:1%;font-size:10.5px}
  .origin.small span{font-size:11px}
 }
+
+#snapshot{padding:0 25px;font-size:14px;border-bottom:1px solid var(--line)}
+#snapshot summary{color:var(--muted)}
+#snapshot summary b{color:var(--gold)}
+#snapshot p{margin:0 0 16px;line-height:1.7;max-width:84ch}
+#snapshot code,#pipeline code{color:var(--mint);overflow-wrap:anywhere}
+@media(max-width:720px){#snapshot{padding:0 16px;font-size:13px}}

@@ -1,0 +1,9 @@
+lead,source,stage,revenue_cents,touches
+S001,Paid search,won,280000,Paid search@20|Email@1
+S002,Field events,won,450001,Field events@30|Partners@7|Email@2
+S003,Email,qualified,0,
+S004,Organic,new,0,
+S005,Display,lost,0,Display@3
+S006,,won,90000,
+S007,Paid search,qualified,0,
+S008,Partners,new,0,

@@ -60,7 +60,7 @@ function replay() {
   byId('timeline').innerHTML = runs.slice(0,step+1).map(run =>
     `<li><span class="mono">${run.time}</span><div>
       <b class="${run.status === 'Blocked' ? 'warn' : 'good'}">${run.status}</b>
-      <p>${run.status === 'Blocked' ? 'Deal D02 has an unqualified lead. Write blocked.' : run.detail}</p>
+      <p>${run.status === 'Blocked' ? 'A deal has an unqualified lead. Write blocked.' : run.detail}</p>
     </div></li>`).join('');
   byId('receipt').textContent = `${active.status} · ${blocked ? 'Kept 08:00' : active.time} report · ${money(acquisition[0].revenue)} won`;
   byId('checks').innerHTML = checks.map(check => {

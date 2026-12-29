@@ -8,6 +8,10 @@ const data = () => results[model+'-'+el('window').value];
 
 function drawPath(){
   const path=data().paths.filter(p=>p.deal===deal);
+  if (!path.length) {
+    el('path').textContent='No won deals in this cohort.';
+    return;
+  }
   el('path').innerHTML = `<p class="small space">${money(path[0].cents)} won on ${path[0].closed.slice(0,10)}</p>` +
     path.map(p=>`<div class="entry"><b>${p.campaign} <small>${p.happened?.slice(5,10) || 'No touch'}</small></b>
     <span class="mono ${p.credit?'gold':'muted'}">${money(p.credit)}</span></div>`).join('');
@@ -17,7 +21,7 @@ function render(){
   const max=Math.max(...rows.map(r=>r.revenue),1);
   for(const b of el('models').children) b.setAttribute('aria-pressed',b.textContent===model);
   el('headline').textContent=money(revenue)+' won';
-  el('summary').textContent=`${wins} deals  ·  ${money(spend)} spend  ·  ${(revenue/spend).toFixed(2)}× return on spend`;
+  el('summary').textContent=`${wins} deals  ·  ${money(spend)} spend  ·  ${spend?(revenue/spend).toFixed(2)+'×':'—'} return on spend`;
   const diff=revenue-rows.reduce((n,r)=>n+r.revenue,0);
   el('check').textContent=diff===0?'✓ All revenue accounted for':'Difference '+money(diff);
   el('bars').innerHTML=rows.map(r=>`<button class="row" aria-current="${channel===r.channel}" data-channel="${r.channel}">
@@ -29,10 +33,11 @@ function render(){
   const deals=[...new Set(paths.filter(p=>p.campaign===channel && p.credit).map(p=>p.deal))];
   el('breakdown').innerHTML=`<div class="entry"><b class="gold">${channel}</b><output>${money(row.revenue)}</output></div>
     <p>${money(row.spend)} spend · ${row.wins} credited deals</p>`;
-  if(!deals.length) el('breakdown').innerHTML+='<p>No credit here. Explore all won deals below.</p>';
+  if(!deals.length && wins) el('breakdown').innerHTML+='<p>No credit here. Explore all won deals below.</p>';
   const options=deals.length ? deals : [...new Set(paths.map(p=>p.deal))];
   if(!options.includes(deal)) deal=options[0];
   el('deal').innerHTML=options.map(id=>`<option>${id}</option>`).join('');
+  el('deal').disabled=!options.length;
   el('deal').value=deal;
   drawPath();
 }
