@@ -2,6 +2,10 @@
 
 Paid search brought in more customers than field events. Which campaign brought in more revenue? Compare the original source of each sale with the marketing touches that get credit. All figures come from one fictional cohort.
 
+![AZ · Business Automation Playbooks · SQL Marketing Attribution](banner.svg)
+
+**[Download Interactive Demo](https://github.com/Zamora0427/sql-marketing-attribution/raw/refs/heads/main/demo.zip)** · Unzip and open `sql-marketing-attribution.html`. Choose **Quick tour** to jump to each control. The sample runs locally with fictional data.
+
 **[Download the toolkit](https://github.com/Zamora0427/sql-marketing-attribution/archive/refs/heads/main.zip)** · Extract the ZIP and open `index.html` in a modern browser. No sign-in, server or API keys.
 
 ![Acquisition dashboard highlighting the funnel and the campaign cost comparison](acquire.jpg)
@@ -153,3 +157,12 @@ This exercise assumes one conversion per person and a fixed spend cohort. Attrib
 Inspired by real-world marketing attribution and reporting challenges, including missing touchpoints, overlapping campaign credit and reconciling revenue. All records and outcomes are illustrative. No customer data, employer code or production configuration is included.
 
 [Anthony Zamora’s portfolio](https://agency.zamoramarketing.com/marketing-portfolio?view=lab#utm) · [GitHub profile](https://github.com/Zamora0427)
+
+## Check the download
+
+In the full project folder, run `python -m unittest -v test_demo` with Python 3.10 or newer. It compares the single-file demo with the source and checks the tour links. After editing the included files, run `python test_demo.py --build` to refresh the ZIP. No dependencies or network connection are needed.
+
+## Related playbooks
+
+- [Inspect a missing delivery receipt upstream](https://github.com/Zamora0427/crm-integration-lab) · CRM Integration Lab
+- [Compare account fit with evidence quality](https://github.com/Zamora0427/ai-sales-intelligence-engine) · AI Sales Intelligence

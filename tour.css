@@ -1,0 +1,48 @@
+/* A local, keyboard-friendly guide. The links move focus without changing demo data. */
+details.az-guide {
+  display:block; box-sizing:border-box; width:100%; min-width:0; margin:0 0 18px;
+  border:1px solid #dfbb7852; border-radius:15px; padding:0; overflow:visible;
+  background:linear-gradient(116deg,#3b342baf,#222126e8 66%); color:#fcf2dd;
+  font:15px/1.5 "Segoe UI",system-ui,sans-serif; text-align:left;
+}
+.az-guide > summary {
+  display:flex; align-items:center; min-height:50px; padding:11px 16px;
+  gap:10px 17px; color:inherit; font:inherit; cursor:pointer; list-style:none; border-radius:14px;
+}
+.az-guide > summary::-webkit-details-marker {display:none}
+.az-guide > summary::before {content:none}
+.az-guide > summary::after {
+  content:"+"; margin-left:auto; flex:none; color:#f5ce8a;
+  font:normal 23px/1 "Segoe UI",sans-serif; transform:none;
+}
+.az-guide[open] > summary::after {content:"−"}
+.az-guide > summary > span:first-child {
+  font:600 12px/1.4 "Segoe UI",sans-serif; text-transform:uppercase; color:#f5ce8a; letter-spacing:.12em;
+}
+.az-guide > summary > span:last-child {color:#fff5e0; font:500 15px/1.4 "Segoe UI",sans-serif}
+.az-guide > ol {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); list-style:none;
+  gap:10px; margin:0; padding:3px 12px 12px;
+}
+.az-guide > ol > li {
+  display:block; padding:13px; margin:0; border:1px solid #ffffff12; border-radius:10px;
+  background:#141419b5; font:14px/1.5 "Segoe UI",sans-serif; color:#ded9d3;
+}
+.az-guide li::before {content:none}
+.az-guide li a {
+  display:block; padding:0 0 6px; color:#f8cf8b; font:600 15px/1.4 "Segoe UI",sans-serif;
+  text-decoration:underline; text-underline-offset:3px; text-decoration-color:#f8cf8b85;
+}
+.az-guide > summary:hover {background:#fff1cd09}
+.az-guide li a:hover {text-decoration-color:currentColor}
+.az-guide > summary:focus-visible,.az-guide li a:focus-visible,main :target {
+  outline:2px solid #f7cd8b; outline-offset:3px;
+}
+main :target {scroll-margin-block:16vh}
+@media(max-width:760px) {
+  .az-guide > summary {display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:12px 14px}
+  .az-guide > summary::after {grid-area:1/2/3/3}
+  .az-guide > ol {grid-template-columns:1fr}
+  .az-guide li a {padding:9px 0; min-height:42px}
+  .az-guide > ol > li {padding:4px 12px 12px}
+}

@@ -7,6 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Marketing attribution · Anthony Zamora</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tour.css">
   <script defer src="orbit.js"></script>
   <script defer src="results.js"></script>
   <script defer src="app.js"></script>
@@ -20,10 +21,18 @@
   <p>Trace a lead from its first campaign to a closed deal.</p>
 </header>
 <main>
+  <details class="az-guide">
+    <summary><span>Quick tour</span><span>Can you trust the latest report?</span></summary>
+    <ol>
+      <li><a href="#view-acquire">1. Compare sources</a>In Acquisition, choose Paid search, then Field events. In the sample, four wins earn less than three.</li>
+      <li><a href="#view-attribute">2. Check the split</a>Open Attribution. For the sample deal D02, compare the three linear credits. They add up to $6,220.01.</li>
+      <li><a href="#view-pipeline">3. Verify recovery</a>Choose Pipeline, then Simulate bad batch. The 08:00 report stays in place. Retry the corrected batch to publish at 09:05.</li>
+    </ol>
+  </details>
   <nav aria-label="Report views">
-    <button aria-controls="acquire" aria-pressed="true">Acquisition</button>
-    <button aria-controls="attribute" aria-pressed="false">Attribution</button>
-    <button aria-controls="pipeline" aria-pressed="false">Pipeline</button>
+    <button id="view-acquire" aria-controls="acquire" aria-pressed="true">Acquisition</button>
+    <button id="view-attribute" aria-controls="attribute" aria-pressed="false">Attribution</button>
+    <button id="view-pipeline" aria-controls="pipeline" aria-pressed="false">Pipeline</button>
     <span>June 2025 &nbsp; / &nbsp; Fictional cohort</span>
   </nav>
   <details id="snapshot">
